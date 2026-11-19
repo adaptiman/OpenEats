@@ -295,8 +295,32 @@ photo_files=<n>` and `=== done`, and the file should show in the portal under th
 container. Run it through `launchctl` as above, not by calling the script over SSH: the Keychain
 is only readable in the logged-in session.
 
-**Installed and first upload succeeded 2026-11-08** (token `cookbook-backup-sas`, `sp=acwl`, expires
-2027-11-08; the portal's default token is Read-only and gets a 403, so untick Read).
+**Installed and first upload succeeded 2026-11-08** (token `cookbook-backup-sas`, `sp=acwl`; the
+portal's default token is Read-only and gets a 403, so untick Read).
+
+**2026-11-19: nightly uploads had failed since 11-09.** The 11-08 token's expiry was left at the
+portal's default of **8 hours**, not 12 months, so every run got `403 AuthenticationFailed`
+("Signature not valid in the specified time frame"); local copies kept being made. Replaced the
+token (check the **expiry date field** this time) and added the failure alert in 11e. To check a
+stored token's dates without showing its signature:
+
+```bash
+security find-generic-password -a adapticlaw -s cookbook-backup-sas -w | tr '&' '\n' | grep -E '^(st|se|sp)='
+```
+
+### 11e. Failure alert (once)
+
+On any failure the script sends a WhatsApp message through OpenClaw
+(`openclaw message send --channel whatsapp`). The destination is not in the repo; put it in a file:
+
+```bash
+vi ~/adapticlaw-data/alert-whatsapp-target    # one line: +1XXXXXXXXXX or the group JID (…@g.us)
+chmod 600 ~/adapticlaw-data/alert-whatsapp-target
+~/OpenEats/ops/macmini/cookbook_backup_to_azure.sh --test-alert
+```
+
+The test prints `alert sent` and the message arrives. With no target file the script still runs
+and logs `alert: … skipped`.
 
 ### 11d. Test a restore (once, then after any change)
 

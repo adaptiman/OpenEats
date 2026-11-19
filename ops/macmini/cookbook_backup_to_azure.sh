@@ -10,6 +10,9 @@
 #   Keychain item openclaw-backup-age-key and the password manager, needed only to restore).
 # - Upload: azcopy with an upload-only container SAS read from the Keychain (cookbook-backup-sas).
 #   The token is never printed.
+# - Alert: on any failure, a WhatsApp message through OpenClaw (`openclaw message send`) to the
+#   target in ~/adapticlaw-data/alert-whatsapp-target (one line: E.164 number or group JID; kept
+#   out of the repo). No target file = no alert, only the log. Test with: $0 --test-alert
 set -euo pipefail
 
 CONTAINER_URL="https://stadapticlawbkp39847.blob.core.windows.net/cookbook"
@@ -26,6 +29,23 @@ mkdir -p "$BK" "$LOGDIR"
 chmod 700 "$BK"
 umask 077
 
+ALERT_TARGET_FILE="$DATA/alert-whatsapp-target"
+alert() {
+  [[ -s "$ALERT_TARGET_FILE" ]] || { echo "alert: no target in $ALERT_TARGET_FILE; skipped"; return 0; }
+  command -v openclaw >/dev/null 2>&1 || { echo "alert: openclaw not on PATH; skipped"; return 0; }
+  local target; target="$(head -n1 "$ALERT_TARGET_FILE" | tr -d '[:space:]')"
+  if openclaw message send --channel whatsapp --target "$target" --message "$1" >/dev/null 2>&1; then
+    echo "alert sent"
+  else
+    echo "alert: openclaw message send failed"
+  fi
+}
+
+if [[ "${1:-}" == "--test-alert" ]]; then
+  alert "Test: cookbook backup alert from $(hostname -s) works."
+  exit 0
+fi
+
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 LOG="$LOGDIR/cookbook-backup-$(date +%Y-%m).log"
 WORK="$(mktemp -d "$BK/.work-$STAMP.XXXX")"
@@ -37,9 +57,16 @@ mkdir -p "$AZCOPY_LOG_LOCATION" "$AZCOPY_JOB_PLAN_LOCATION"
 
 exec >>"$LOG" 2>&1
 echo "=== $(date -u +%FT%TZ) cookbook backup start"
-cleanup() { rm -rf "$WORK" "$ARCHIVE"; }
-trap cleanup EXIT
-fail() { echo "FAILED: $1"; exit 1; }
+REASON="unexpected error (see log)"
+on_exit() {
+  local rc=$?
+  rm -rf "$WORK" "$ARCHIVE"
+  if [[ $rc -ne 0 ]]; then
+    alert "Cookbook backup FAILED on $(hostname -s): $REASON. Log: $LOG" || true
+  fi
+}
+trap on_exit EXIT
+fail() { REASON="$1"; echo "FAILED: $1"; exit 1; }
 
 cd "$COMPOSE_DIR"
 dc() { docker compose -f "$COMPOSE_FILE" "$@"; }
