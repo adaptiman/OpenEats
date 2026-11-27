@@ -22,3 +22,8 @@ env_prod.list
 docker-prod.version.yml
 docker-prod.override.yml
 docker-compose.override.yml
+
+# Settings files hold secrets: never commit them
+env_dev.list
+env_prod.list
+env_stg.list
