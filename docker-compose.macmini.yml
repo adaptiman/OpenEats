@@ -1,5 +1,5 @@
 # OpenEats on the Mac mini (adapticlaw.local), behind the shared HTTPS entrance (Caddy, in
-# ~/adapticlaw-edge). See docs/Runbook_Move_to_Mac_mini.md.
+# ~/adapticlaw-edge). The setup runbook is kept in a private repo.
 #
 # Differences from docker-compose.yml (the Azure VM):
 # - nginx serves plain HTTP inside Docker; Caddy terminates HTTPS and gets the certificates, so

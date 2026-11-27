@@ -1,6 +1,6 @@
 #!/bin/bash
 # Nightly cookbook backup on the Mac mini -> age encryption -> Azure Blob container "cookbook".
-# Runbook: docs/Runbook_Move_to_Mac_mini.md, step 11. Run by the LaunchAgent
+# Runbook (private repo): the Mac mini move, step 11. Run by the LaunchAgent
 # ~/Library/LaunchAgents/ai.adapticlaw.cookbook-backup.plist (3:15 AM).
 #
 # - Database: mariadb-dump of `openeats` from the running db container (its own root password,
