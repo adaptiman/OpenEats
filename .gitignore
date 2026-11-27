@@ -24,3 +24,8 @@ ops/local/backup-openeats.sh
 
 # Mac mini settings (secrets)
 env_macmini.list
+
+# Settings files hold secrets: never commit them
+env_dev.list
+env_prod.list
+env_stg.list
