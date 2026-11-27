@@ -19,3 +19,8 @@ secrets/*
 *.log
 *.pyc
 *.sql
+
+# Settings files hold secrets: never commit them
+env_dev.list
+env_prod.list
+env_stg.list
